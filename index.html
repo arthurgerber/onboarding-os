@@ -139,6 +139,7 @@ header{background:var(--ink);color:#fff;border-bottom:5px solid var(--lime);posi
         <div class="step"><div class="n">4</div><div class="txt"><b>Copie a resposta inteira do Gemini</b> e cole no bloco de baixo ("Colar a resposta do Gemini"). Clique em <b>Preencher formulário</b>.</div></div>
         <div class="step"><div class="n">5</div><div class="txt">Ele te leva pra <b>aba 1</b> com tudo preenchido. <b>Revise campo a campo</b>: a IA erra, a conferência é sua.</div></div>
       </div>
+      <div class="hint" style="background:#0F0F0F;color:#fff;border-left-color:#C6D436"><b style="color:#C6D436">Importante no Gemini:</b> use o modo <b>normal (Flash / "Ajuda para tudo")</b>, NÃO o modo <b>"Raciocínio"</b> (ele engasga e trava nesse tipo de tarefa). Se mesmo assim ele demorar demais ou não responder, atualize a página do Gemini e mande de novo. Funciona igual no ChatGPT ou Claude, se preferir.</div>
       <div class="f"><label>Transcrição da call (ou o que foi falado)</label><textarea id="src_transc" class="big" placeholder="Cole aqui a transcrição da reunião de onboarding..."></textarea></div>
       <div class="f"><label>Seus bullet points / anotações da call</label><textarea id="src_bullets" placeholder="Cole aqui os bullets que você anotou..."></textarea></div>
       <div class="row"><button class="btn lime" onclick="copiarPromptPreenche()">Copiar comando</button><span id="promptMsg" class="ok"></span></div>
@@ -158,7 +159,7 @@ header{background:var(--ink);color:#fff;border-bottom:5px solid var(--lime);posi
       <div style="margin:14px 0">
         <div class="step"><div class="n">1</div><div class="txt">Confira que a <b>aba 1 está preenchida</b> com os dados <b>deste</b> cliente (o plano sai do que está lá).</div></div>
         <div class="step"><div class="n">2</div><div class="txt">Clique em <b>Copiar comando do Plano</b>. Ele já leva os dados do cliente junto, prontos.</div></div>
-        <div class="step"><div class="n">3</div><div class="txt">Cole no <b>Gemini</b>, envie e <b>copie a resposta inteira</b> (o bloco &lt;json&gt;).</div></div>
+        <div class="step"><div class="n">3</div><div class="txt">Cole no <b>Gemini</b> (modo <b>normal/Flash</b>, nunca o "Raciocínio"), envie e <b>copie a resposta inteira</b> (o bloco &lt;json&gt;).</div></div>
         <div class="step"><div class="n">4</div><div class="txt">Cole a resposta no campo abaixo, escreva o <b>nome do cliente</b> e clique em <b>Montar documento</b>.</div></div>
         <div class="step"><div class="n">5</div><div class="txt"><b>Revise</b>, clique em <b>Imprimir / Salvar PDF</b> e entregue. Esse PDF é o documento <b>daquele cliente</b>.</div></div>
       </div>
@@ -340,12 +341,24 @@ ${b||"(cole os bullets na aba 2)"}`;
   copy(p,'promptMsg','Comando copiado. Cole no Gemini.');
 }
 
+function looseJSON(raw){
+  if(!raw) return null;
+  let m=raw.match(/<json>([\s\S]*?)<\/json>/i); let txt=m?m[1]:raw;
+  txt=txt.replace(/```(?:json)?/gi,'');
+  let s=txt.indexOf('{'), e=txt.lastIndexOf('}');
+  if(s<0||e<0) return null;
+  let body=txt.slice(s,e+1);
+  let cleaned=body.replace(/\/\/[^\n\r]*/g,'').replace(/,\s*([}\]])/g,'$1');
+  try{ return JSON.parse(cleaned); }catch(e1){}
+  try{ return JSON.parse(body); }catch(e2){}
+  const o={}; const re=/"([a-z0-9_]+)"\s*:\s*"((?:[^"\\]|\\.)*)"/gi; let mm; let n=0;
+  while((mm=re.exec(body))){ o[mm[1]]=mm[2].replace(/\\"/g,'"').replace(/\\n/g,'\n').replace(/\\t/g,' '); n++; }
+  return n? o : null;
+}
 function preencherDoJSON(){
   let raw=document.getElementById('jsonIn').value;
-  let m=raw.match(/<json>([\s\S]*?)<\/json>/i); let txt=m?m[1]:raw;
-  let s=txt.indexOf('{'), e=txt.lastIndexOf('}');
-  if(s<0||e<0){ document.getElementById('fillMsg').textContent='Não achei o json. Copie o bloco todo.'; return; }
-  let obj; try{ obj=JSON.parse(txt.slice(s,e+1)); }catch(err){ document.getElementById('fillMsg').textContent='JSON inválido: '+err.message; return; }
+  let obj=looseJSON(raw);
+  if(!obj){ document.getElementById('fillMsg').textContent='Não achei um JSON válido. Copie a resposta inteira do Gemini (o bloco com as chaves) e cole aqui.'; return; }
   let c=0;
   allIds().forEach(id=>{ if(obj[id]!==undefined&&obj[id]!==null){ const el=document.getElementById('fld_'+id); if(el){ el.value=String(obj[id]); autoGrow(el); c++; } } });
   document.getElementById('fillMsg').textContent=c+' campos preenchidos. Vá na aba 1 e revise.';
@@ -394,10 +407,8 @@ ${linhas||"(preencha o formulário primeiro)"}`;
 
 function montarPlano(){
   let raw=document.getElementById('planoIn').value;
-  let m=raw.match(/<json>([\s\S]*?)<\/json>/i); let txt=m?m[1]:raw;
-  let s=txt.indexOf('{'), e=txt.lastIndexOf('}');
-  if(s<0||e<0){ alert('Cole a resposta do Gemini (o bloco json).'); return; }
-  let o; try{ o=JSON.parse(txt.slice(s,e+1)); }catch(err){ alert('JSON inválido: '+err.message); return; }
+  let o=looseJSON(raw);
+  if(!o){ alert('Não achei um JSON válido. Copie a resposta inteira do Gemini e cole no campo.'); return; }
   const cli=(document.getElementById('planoCliente').value.trim()||getData().id_empresa||'Cliente');
   const esc=t=>String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   const PP=t=>esc(t).split(/\n+/).filter(Boolean).map(x=>`<p>${x}</p>`).join('');
