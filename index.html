@@ -135,7 +135,7 @@ header{background:var(--ink);color:#fff;border-bottom:5px solid var(--lime);posi
       <div style="margin-top:14px">
         <div class="step"><div class="n">1</div><div class="txt">Cole nos campos abaixo a <b>transcrição da call</b> e os seus <b>bullets</b> deste cliente.</div></div>
         <div class="step"><div class="n">2</div><div class="txt">Clique em <b>Copiar comando</b>. Ele copia um texto pronto pra área de transferência (Ctrl+C já feito).</div></div>
-        <div class="step"><div class="n">3</div><div class="txt">Abra o <b>Gemini</b> em outra aba, cole (<b>Ctrl+V</b>) e envie. Ele responde com um bloco entre <b>&lt;json&gt; ... &lt;/json&gt;</b>.</div></div>
+        <div class="step"><div class="n">3</div><div class="txt">Abra o <b>Gemini</b> em outra aba, cole (<b>Ctrl+V</b>) e envie. Ele responde com uma lista de linhas <b>"campo: valor"</b>.</div></div>
         <div class="step"><div class="n">4</div><div class="txt"><b>Copie a resposta inteira do Gemini</b> e cole no bloco de baixo ("Colar a resposta do Gemini"). Clique em <b>Preencher formulário</b>.</div></div>
         <div class="step"><div class="n">5</div><div class="txt">Ele te leva pra <b>aba 1</b> com tudo preenchido. <b>Revise campo a campo</b>: a IA erra, a conferência é sua.</div></div>
       </div>
@@ -146,7 +146,7 @@ header{background:var(--ink);color:#fff;border-bottom:5px solid var(--lime);posi
     </div>
     <div class="sec">
       <h2>Colar a resposta do Gemini</h2>
-      <div class="cond" style="font-style:normal">O Gemini devolve um bloco entre <b>&lt;json&gt; ... &lt;/json&gt;</b>. Cole aqui, clique em preencher, e revise na aba 1.</div>
+      <div class="cond" style="font-style:normal">O Gemini devolve uma lista de linhas <b>"campo: valor"</b>. Cole aqui, clique em preencher, e revise na aba 1. (Se ele mandar em JSON, também funciona.)</div>
       <div class="f"><textarea id="jsonIn" class="big" placeholder="Cole aqui a resposta do Gemini..."></textarea></div>
       <div class="row"><button class="btn" onclick="preencherDoJSON()">Preencher formulário (rascunho)</button><span id="fillMsg" class="ok"></span></div>
     </div>
@@ -317,28 +317,23 @@ function labelOf(id){ for(const s of FIELDS) for(const i of s.items) if(i[0]===i
 function copiarPromptPreenche(){
   const t=document.getElementById('src_transc').value.trim();
   const b=document.getElementById('src_bullets').value.trim();
-  const campos=allIds().map(id=>`- ${id}: ${labelOf(id)}`).join("\n");
-  const p=`Você é assistente do time de onboarding do Grupo Silva. Abaixo há a TRANSCRIÇÃO de uma call de onboarding e os BULLET POINTS que a pessoa anotou. Preencha o formulário do cliente extraindo as informações.
+  const campos=allIds().map(id=>`${id} = ${labelOf(id)}`).join("\n");
+  const p=`Você é assistente de onboarding do Grupo Silva. Leia a transcrição da call e os bullets abaixo e extraia os dados do cliente.
 
-REGRAS:
-- Use SÓ o que está na transcrição e nos bullets. Não invente. Se não achar, deixe "".
-- Português do Brasil, direto.
-- Responda APENAS com o bloco entre <json> e </json>, nada antes ou depois.
-
-CAMPOS (chave: significado):
+Campos (chave = o que significa):
 ${campos}
 
-RESPONDA NESTE FORMATO:
-<json>
-{${allIds().map(id=>`"${id}": ""`).join(", ")}}
-</json>
+COMO RESPONDER: escreva em texto simples, UMA LINHA por campo que você encontrar, no formato exato:
+chave: valor
 
-=== TRANSCRICAO ===
-${t||"(cole a transcrição na aba 2)"}
+Regras: pule os campos que não achar (não invente). NÃO use JSON, NÃO use markdown, não escreva título nem comentário, só as linhas "chave: valor".
 
-=== BULLET POINTS ===
-${b||"(cole os bullets na aba 2)"}`;
-  copy(p,'promptMsg','Comando copiado. Cole no Gemini.');
+=== TRANSCRIÇÃO ===
+${t||"(cole a transcrição no campo acima)"}
+
+=== BULLETS ===
+${b||"(cole os bullets no campo acima)"}`;
+  copy(p,'promptMsg','Comando copiado. Cole no Gemini (modo Flash).');
 }
 
 function looseJSON(raw){
@@ -355,10 +350,19 @@ function looseJSON(raw){
   while((mm=re.exec(body))){ o[mm[1]]=mm[2].replace(/\\"/g,'"').replace(/\\n/g,'\n').replace(/\\t/g,' '); n++; }
   return n? o : null;
 }
+function parseFill(raw){
+  const ids=new Set(allIds()); const o={};
+  const j=looseJSON(raw); if(j){ for(const k in j){ if(ids.has(k)&&j[k]!=null&&String(j[k]).trim()!=='') o[k]=j[k]; } }
+  (raw||'').split(/\r?\n/).forEach(line=>{
+    const m=line.match(/^\s*[-*•]?\s*"?([a-z0-9_]+)"?\s*[:=]\s*(.+?)[;,]?\s*$/i);
+    if(m){ const k=m[1].toLowerCase(); if(ids.has(k)){ let v=m[2].replace(/^["'`]+|["'`]+$/g,'').trim(); if(v && v!=='""' && v!=='-' && v.toLowerCase()!=='n/a' && v.toLowerCase()!=='vazio') o[k]=v; } }
+  });
+  return Object.keys(o).length? o : null;
+}
 function preencherDoJSON(){
   let raw=document.getElementById('jsonIn').value;
-  let obj=looseJSON(raw);
-  if(!obj){ document.getElementById('fillMsg').textContent='Não achei um JSON válido. Copie a resposta inteira do Gemini (o bloco com as chaves) e cole aqui.'; return; }
+  let obj=parseFill(raw);
+  if(!obj){ document.getElementById('fillMsg').textContent='Não achei dados. Cole a resposta inteira do Gemini (as linhas "chave: valor", ou o JSON) e clique de novo.'; return; }
   let c=0;
   allIds().forEach(id=>{ if(obj[id]!==undefined&&obj[id]!==null){ const el=document.getElementById('fld_'+id); if(el){ el.value=String(obj[id]); autoGrow(el); c++; } } });
   document.getElementById('fillMsg').textContent=c+' campos preenchidos. Vá na aba 1 e revise.';
