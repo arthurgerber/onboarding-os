@@ -326,7 +326,7 @@ ${campos}
 COMO RESPONDER: escreva em texto simples, UMA LINHA por campo que você encontrar, no formato exato:
 chave: valor
 
-Regras: pule os campos que não achar (não invente). NÃO use JSON, NÃO use markdown, não escreva título nem comentário, só as linhas "chave: valor".
+Regras: preencha TODOS os campos que aparecerem na conversa, não deixe passar nenhuma informação que foi falada. Pule só os campos que realmente não foram mencionados (não invente). NÃO use JSON, NÃO use markdown, não escreva título nem comentário, só as linhas "chave: valor".
 
 === TRANSCRIÇÃO ===
 ${t||"(cole a transcrição no campo acima)"}
@@ -418,7 +418,7 @@ function montarPlano(){
   const PP=t=>esc(t).split(/\n+/).filter(Boolean).map(x=>`<p>${x}</p>`).join('');
   let b='';
   if(o.abertura){ let ab=String(o.abertura).replace(/^\s*(oi|ol[aá]|ei|opa|e a[ií])\s+[^,.!?\n]{1,30}[,.!?]\s*/i,''); b+=`<div class="lead">${PP(ab)}</div>`; }
-  if(o.diagnostico) b+=`<h3 class="blk">Onde você está hoje</h3>${PP(o.diagnostico)}`;
+  if(o.diagnostico||o.gargalo) b+=`<h3 class="blk">Onde você está hoje</h3>${o.diagnostico?PP(o.diagnostico):''}${o.gargalo?PP(o.gargalo):''}`;
   if(o.metas){ const g=[['90 dias',o.metas.d90],['6 meses',o.metas.m6],['12 meses',o.metas.m12]].filter(x=>x[1]); if(g.length) b+=`<h3 class="blk">Aonde vamos chegar</h3><div class="goals">`+g.map(x=>`<div class="goal"><div class="h">${x[0]}</div><div class="v">${esc(x[1])}</div></div>`).join('')+`</div>`; }
   if(o.estrategia&&o.estrategia.length) b+=`<h3 class="blk">A estratégia</h3>`+o.estrategia.map(p=>`<div class="pilar"><div class="t">${esc(p.titulo)}</div><div class="d">${esc(p.descricao)}</div></div>`).join('');
   if(o.acoes&&o.acoes.length) b+=`<div class="pgbrk"></div><h3 class="blk">O plano de ação</h3>`+o.acoes.map((a,i)=>`<div class="pstep"><div class="n">${i+1}</div><div><div class="t">${esc(a.passo)}</div><div class="p">${esc(a.porque)}</div>${a.quando?`<div class="q">Quando: ${esc(a.quando)}</div>`:''}</div></div>`).join('');
