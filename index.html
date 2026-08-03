@@ -137,11 +137,11 @@ header{background:var(--ink);color:#fff;border-bottom:5px solid var(--lime);posi
       <div style="margin-top:14px">
         <div class="step"><div class="n">1</div><div class="txt">Cole nos campos abaixo a <b>transcrição da call</b> e os seus <b>bullets</b> deste cliente.</div></div>
         <div class="step"><div class="n">2</div><div class="txt">Clique em <b>Copiar comando</b>. Ele copia um texto pronto pra área de transferência (Ctrl+C já feito).</div></div>
-        <div class="step"><div class="n">3</div><div class="txt">Abra o <b>Gemini</b> em outra aba, cole (<b>Ctrl+V</b>) e envie. Ele responde com uma lista de linhas <b>"campo: valor"</b>.</div></div>
+        <div class="step"><div class="n">3</div><div class="txt">Abra a <b>sua IA</b> (Gemini, ChatGPT ou Claude) em outra aba, cole (<b>Ctrl+V</b>) e envie. Ela responde com uma lista de linhas <b>"campo: valor"</b>.</div></div>
         <div class="step"><div class="n">4</div><div class="txt"><b>Copie a resposta inteira do Gemini</b> e cole no bloco de baixo ("Colar a resposta do Gemini"). Clique em <b>Preencher formulário</b>.</div></div>
         <div class="step"><div class="n">5</div><div class="txt">Ele te leva pra <b>aba 1</b> com tudo preenchido. <b>Revise campo a campo</b>: a IA erra, a conferência é sua.</div></div>
       </div>
-      <div class="hint" style="background:#0F0F0F;color:#fff;border-left-color:#C6D436"><b style="color:#C6D436">Importante no Gemini:</b> use o modo <b>normal (Flash / "Ajuda para tudo")</b>, NÃO o modo <b>"Raciocínio"</b> (ele engasga e trava nesse tipo de tarefa). Se mesmo assim ele demorar demais ou não responder, atualize a página do Gemini e mande de novo. Funciona igual no ChatGPT ou Claude, se preferir.</div>
+      <div class="hint" style="background:#0F0F0F;color:#fff;border-left-color:#C6D436"><b style="color:#C6D436">Qual IA usar:</b> serve com <b>Gemini, ChatGPT ou Claude</b>, tanto faz. Onde as instruções falam "Gemini", pode ser qualquer um dos três. <b>Só no Gemini</b> tem um detalhe: use o modo <b>normal (Flash / "Ajuda para tudo")</b>, NUNCA o modo <b>"Raciocínio"</b> (ele trava nesse tipo de tarefa). Se demorar demais ou não responder, atualize a página e mande de novo. Na conta de trabalho pode levar 1 a 2 minutos, é normal.</div>
       <div class="f"><label>Transcrição da call (ou o que foi falado)</label><textarea id="src_transc" class="big" placeholder="Cole aqui a transcrição da reunião de onboarding..."></textarea></div>
       <div class="f"><label>Seus bullet points / anotações da call</label><textarea id="src_bullets" placeholder="Cole aqui os bullets que você anotou..."></textarea></div>
       <div class="row"><button class="btn lime" onclick="copiarPromptPreenche()">Copiar comando</button><span id="promptMsg" class="ok"></span></div>
@@ -161,7 +161,7 @@ header{background:var(--ink);color:#fff;border-bottom:5px solid var(--lime);posi
       <div style="margin:14px 0">
         <div class="step"><div class="n">1</div><div class="txt">Confira que a <b>aba 1 está preenchida</b> com os dados <b>deste</b> cliente (o plano sai do que está lá).</div></div>
         <div class="step"><div class="n">2</div><div class="txt">Clique em <b>Copiar comando do Plano</b>. Ele já leva os dados do cliente junto, prontos.</div></div>
-        <div class="step"><div class="n">3</div><div class="txt">Cole no <b>Gemini</b> (modo <b>normal/Flash</b>, nunca o "Raciocínio"), envie e <b>copie a resposta inteira</b> (o bloco &lt;json&gt;).</div></div>
+        <div class="step"><div class="n">3</div><div class="txt">Cole na <b>sua IA</b> (Gemini, ChatGPT ou Claude; no Gemini use o modo <b>Flash</b>, nunca o "Raciocínio"), envie e <b>copie a resposta inteira</b> (o bloco &lt;json&gt;).</div></div>
         <div class="step"><div class="n">4</div><div class="txt">Cole a resposta no campo abaixo, escreva o <b>nome do cliente</b> e clique em <b>Montar documento</b>.</div></div>
         <div class="step"><div class="n">5</div><div class="txt"><b>Revise</b>, clique em <b>Imprimir / Salvar PDF</b> e entregue. Esse PDF é o documento <b>daquele cliente</b>.</div></div>
       </div>
@@ -188,6 +188,7 @@ header{background:var(--ink);color:#fff;border-bottom:5px solid var(--lime);posi
   <div class="panel" id="ajuda">
     <div class="sec">
       <h2>O fluxo do onboarding</h2>
+      <div class="hint" style="background:#0F0F0F;color:#fff;border-left-color:#C6D436"><b style="color:#C6D436">A IA é sua escolha:</b> onde estiver escrito "Gemini" aqui embaixo, pode usar <b>Gemini, ChatGPT ou Claude</b>, tanto faz. Só no Gemini, lembre de usar o modo <b>Flash</b> (nunca o "Raciocínio"). Na conta de trabalho pode levar 1 a 2 minutos pra responder, é normal.</div>
       <div class="step"><div class="n">1</div><div class="txt"><b>Reunião 1 — Raio-X (~30 min).</b> Quebra o gelo (de onde é, como tá o dia), confirma os dados que você já tem (nome, CPF, CNPJ, e-mail) e roda o <b>Entregável 1</b> lendo as perguntas da aba 1. Sem metas aqui. No fim, agenda a Reunião 2.</div></div>
       <div class="step"><div class="n">2</div><div class="txt"><b>Reunião 2 — Mapa + Alinhamento.</b> Retoma o vínculo, roda o <b>Entregável 2</b>, fecha as <b>metas</b> (90 dias / 6 meses / 12 meses), o alinhamento venda × cliente e o perfil de condução. Dá pra juntar as duas numa call de 45 a 60 min; se dividir, marque a 2ª uns 3 dias depois.</div></div>
       <div class="step"><div class="n">3</div><div class="txt"><b>Depois da call:</b> cole a gravação/transcrição + seus bullets na aba 2, gere o comando, jogue no Gemini, cole o JSON de volta e <b>revise cada campo</b> na aba 1. A IA erra, a conferência é sua.</div></div>
