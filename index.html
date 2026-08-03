@@ -87,6 +87,8 @@ header{background:var(--ink);color:#fff;border-bottom:5px solid var(--lime);posi
 #planoDoc .apl .ag{margin-top:10px;font-size:14.5px;color:#1F2D3D;line-height:1.55}
 #planoDoc .apl .ju{margin-top:7px;font-size:13.5px;color:#5C6B7E;line-height:1.55}
 #planoDoc .apl .lbl{font-weight:800;color:#0F0F0F}
+#planoDoc[contenteditable]{outline:none}
+#planoDoc[contenteditable] .page *:focus,#planoDoc[contenteditable] .cover *:focus{outline:2px solid #C6D436;outline-offset:3px;border-radius:3px}
 .foot{color:var(--gray);font-size:12px;text-align:center;padding-top:20px}
 .tag{display:inline-block;background:var(--teal);color:#fff;font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;margin-left:8px;vertical-align:middle}
 @media print{ @page{margin:16mm} @page:first{margin:0} body{background:#fff} #planoDoc,#planoDoc *{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important} .wrap{padding:0!important;max-width:100%!important} header,.tabs,.noprint,.foot{display:none!important} .panel:not(#plano){display:none!important} .panel.on{padding-top:0!important} #plano .sec.noprint{display:none!important} #planoDoc{display:block!important;margin:0} #planoDoc .cover{border-radius:0;page-break-after:always;min-height:297mm;display:flex;flex-direction:column;justify-content:center;align-items:center} #planoDoc .page{border:none;border-radius:0;padding:0} #planoDoc h3.blk{page-break-after:avoid} #planoDoc .pstep,#planoDoc .pilar,#planoDoc .goal,#planoDoc .apl,#planoDoc .nextbox,#planoDoc table.wsched,#planoDoc .keep{page-break-inside:avoid;break-inside:avoid} #planoDoc .pgbrk{page-break-before:always;break-before:page;height:0} }
@@ -176,6 +178,7 @@ header{background:var(--ink);color:#fff;border-bottom:5px solid var(--lime);posi
       <div class="row"><button class="btn" onclick="montarPlano()">Montar documento</button><button class="btn ghost" onclick="window.print()">Imprimir / Salvar PDF</button></div>
       <div class="note" style="margin-top:10px;color:#5C6B7E;font-size:13px">Na janela que abrir, é só escolher <b>Destino: Salvar como PDF</b> e salvar. As cores, a capa preta e o layout já saem prontos, sem precisar mexer em nada.</div>
     </div>
+    <div id="planoDica" class="hint noprint" style="display:none;background:#EFF3D8;border-left-color:#C6D436"><b>Pré-visualização editável.</b> Clique em qualquer texto do documento abaixo pra ajustar direto aqui (uma meta, uma frase, o título) antes de salvar o PDF. Pra mudança grande, use o campo "Ajustes" lá em cima e gere de novo pelo Gemini.</div>
     <div id="planoDoc">
       <div class="cover"><img id="planoLogo" alt="Grupo Silva"><div class="kick">GRUPO SILVA · CUSTOMER SUCCESS</div><h1>Plano</h1><div class="cli" id="planoCli"></div><div class="meta">Feito pra você, com base no nosso diagnóstico</div></div>
       <div class="page"><div id="planoBody"></div></div>
@@ -382,20 +385,21 @@ function copiarPromptPlano(){
   if(semana) incluir.push('- A pessoa participa das nossas CALLS AO VIVO da semana (treinamentos e estratégia). NÃO invente dias nem horários: a gente já coloca o cronograma fixo no documento. Só cite que ela terá esses encontros toda semana.');
   if(indiv) incluir.push('- Ela também terá CALLS INDIVIDUAIS com o time de Produto e de Treinamento Comercial. Pode citar nos "proximos_passos", sem inventar horário.');
   if(!incluir.length) incluir.push('- Fale só do acompanhamento contínuo, sem inventar cronograma de calls.');
-  const p=`Você vai escrever o conteúdo de um PLANO ESTRATÉGICO que o Grupo Silva vai apresentar a um cliente numa reunião, como o guia inicial dele. Baseie-se SÓ no diagnóstico de onboarding abaixo.
+  const p=`Você vai escrever o conteúdo de um PLANO ESTRATÉGICO que o Grupo Silva vai apresentar a um cliente numa reunião, para orientar os primeiros passos dele. Baseie-se SÓ no diagnóstico de onboarding abaixo.
 
 COMO ESCREVER (regra dura):
 - Totalmente humano, como uma pessoa do time falando com o cliente. NÃO pode parecer IA.
-- Português do Brasil natural. PROIBIDO usar travessão ou traço longo. Nada de "em suma", "no mundo de hoje", "elevar ao próximo nível", "de forma eficaz", "sinergia", "potencializar", "alavancar".
+- Português do Brasil natural. PROIBIDO usar travessão ou traço longo. PROIBIDO frase motivacional ou clichê: nada de "jornada", "nesta jornada", "guia inicial", "destravar", "elevar", "próximo nível", "em suma", "no mundo de hoje", "de forma eficaz", "sinergia", "potencializar", "alavancar", "juntos nessa".
 - Fale por "você". Use os dados reais. NÃO invente número, fato ou meta que não esteja no diagnóstico.
-- Direto e específico: cada frase tem que dizer algo. Priorize o gargalo comercial.\n- Se citar horário, deixe claro que é horário de Brasília.
+- Direto e específico: cada frase tem que dizer algo, sem encher linguiça. Priorize o gargalo comercial.
+- As três metas (90 dias, 6 meses, 12 meses) PRECISAM ter um número ou marco mensurável (ex.: taxa de conversão, número de reuniões, faturamento). Nada de meta vaga tipo "ganhar ritmo" ou "ter previsibilidade" sem número.\n- Se citar horário, deixe claro que é horário de Brasília.
 
 Responda SÓ com um JSON entre <json> e </json>, com estas chaves:
 <json>
 {
  "abertura": "1 parágrafo curto e caloroso. NÃO cumprimente pelo nome nem escreva Oi/Olá (o nome já está na capa). Vá direto: mostra que a gente ouviu e diz o que é este plano.",
  "diagnostico": "2 parágrafos curtos: onde você está hoje (momento, estrutura) e qual o gargalo principal.",
- "metas": {"d90":"meta de 90 dias", "m6":"meta de 6 meses", "m12":"meta de 12 meses"},
+ "metas": {"d90":"meta de 90 dias COM número ou marco mensurável", "m6":"meta de 6 meses COM número ou marco mensurável", "m12":"meta de 12 meses COM número ou marco mensurável"},
  "estrategia": [{"titulo":"nome da frente","descricao":"o que é e por que importa pra você"}],
  "acoes": [{"passo":"ação concreta","porque":"por que fazer, ligado ao gargalo e à meta","quando":"quando ou prioridade"}],
  "aplicar": [{"area":"Comercial | Produto | Tráfego | Estratégia","agora":"uma coisa PRÁTICA e específica que a pessoa já consegue aplicar sozinha essa semana, tirada da situação real dela","juntos":"o que a gente vai aperfeiçoar junto ao longo do acompanhamento nessa área"}],
@@ -436,8 +440,11 @@ function montarPlano(){
   document.getElementById('planoCli').textContent=cli;
   const lg=document.querySelector('.hd img'); if(lg) document.getElementById('planoLogo').src=lg.src;
   document.getElementById('planoBody').innerHTML=b;
-  document.getElementById('planoDoc').style.display='block';
-  document.getElementById('planoDoc').scrollIntoView({behavior:'smooth'});
+  const pd=document.getElementById('planoDoc');
+  pd.setAttribute('contenteditable','true');
+  pd.style.display='block';
+  const dica=document.getElementById('planoDica'); if(dica) dica.style.display='block';
+  pd.scrollIntoView({behavior:'smooth'});
 }
 
 function autoGrow(el){ if(!el||el.tagName!=='TEXTAREA')return; el.style.height='auto'; el.style.height=(el.scrollHeight+2)+'px'; }
