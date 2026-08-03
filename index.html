@@ -169,6 +169,7 @@ header{background:var(--ink);color:#fff;border-bottom:5px solid var(--lime);posi
           <label style="display:flex;align-items:center;gap:9px;font-weight:600;font-size:14px;cursor:pointer"><input type="checkbox" id="opt_individuais" style="width:18px;height:18px;accent-color:#C6D436"> Adicionar calls individuais (com o time de Produto e de Treinamento Comercial)</label>
         </div>
       </div>
+      <div class="f" style="margin-top:6px"><label>Ajustes ou complementos (opcional)</label><textarea id="planoAjustes" placeholder="Ex.: deixa a meta de 6 meses com número; tira frases motivacionais; adiciona uma ação sobre pós-venda; foca mais no residencial. Escreva o que quer diferente e o comando já leva junto."></textarea></div>
       <div class="row" style="margin-top:12px"><button class="btn lime" onclick="copiarPromptPlano()">Copiar comando do Plano</button><span id="planoMsg" class="ok"></span></div>
       <div class="f"><label>Cole aqui a resposta do Gemini (o bloco json)</label><textarea id="planoIn" class="big" placeholder="Cole aqui o texto do plano estratégico gerado..."></textarea></div>
       <div class="f"><label>Nome do cliente / empresa (aparece no topo)</label><input id="planoCliente" placeholder="Ex.: Lucas / Empresa X"></div>
@@ -190,6 +191,7 @@ header{background:var(--ink);color:#fff;border-bottom:5px solid var(--lime);posi
       <div class="step"><div class="n">4</div><div class="txt"><b>Entrega e próximos passos:</b> na aba 3, gere o comando do Plano, jogue no Gemini, cole o texto e monte o documento com a nossa ID. Imprima/PDF e entregue. Deixe claro o que ele recebe (plano, acessos, relatórios) e direcione pelos encontros ao vivo: mostre o card, diga quais fazem sentido pra ele (com o Antônio/João Matias pra tal ponto, comercial em tal dia), que o link vem no grupo e a gente reforça toda semana.</div></div>
       <div class="step"><div class="n">5</div><div class="txt"><b>Guardar e trocar de cliente:</b> salve o rascunho (.json) e o PDF do plano, <b>Baixar linha p/ planilha</b> (aba 1) pra planilha mestre (uma linha por cliente), e clique em <b>Novo cliente (limpar)</b> pra começar o próximo do zero.</div></div>
       <div class="hint" style="margin-top:8px;background:#0F0F0F;color:#fff;border-left-color:#C6D436"><b style="color:#C6D436">O que sai por cliente:</b> 1 formulário preenchido (aba 1) + 1 plano estratégico em PDF (aba 3). Sempre um de cada, por cliente.</div>
+      <div class="hint" style="margin-top:8px"><b>E se precisar mudar ou complementar?</b><br>No <b>preenchimento</b> (aba 1): é só digitar direto no campo. Todo campo é editável, você corrige, completa ou apaga na mão, sem precisar do Gemini. É a sua revisão.<br>No <b>plano</b> (aba 3): escreva no campo <b>"Ajustes ou complementos"</b> o que quer diferente (ex.: "meta de 6 meses com número", "tira frases motivacionais", "adiciona uma ação de pós-venda"), clique em <b>Copiar comando</b> de novo (ele já leva os ajustes junto), jogue no Gemini, cole a resposta nova no campo e clique em <b>Montar documento</b>. Sai o plano corrigido. Dá pra repetir quantas vezes quiser, igual uma conversa.</div>
       <div class="hint" style="margin-top:8px"><b>Regra do manual:</b> captura vira entrega, toda vez. Todo bloco que o cliente responde tem que virar algo que ele recebe de volta.</div>
     </div>
   </div>
@@ -374,6 +376,8 @@ function copiarPromptPlano(){
   const linhas=allIds().filter(id=>d[id]&&d[id].trim()).map(id=>`- ${labelOf(id)}: ${d[id].trim()}`).join("\n");
   const semana=(document.getElementById('opt_semana')||{}).checked;
   const indiv=(document.getElementById('opt_individuais')||{}).checked;
+  const aj=((document.getElementById('planoAjustes')||{}).value||'').trim();
+  const ajBloco=aj?`\n\n=== AJUSTES PEDIDOS (aplique estes ajustes e complementos no plano; eles têm PRIORIDADE sobre o texto anterior) ===\n${aj}`:'';
   const incluir=[];
   if(semana) incluir.push('- A pessoa participa das nossas CALLS AO VIVO da semana (treinamentos e estratégia). NÃO invente dias nem horários: a gente já coloca o cronograma fixo no documento. Só cite que ela terá esses encontros toda semana.');
   if(indiv) incluir.push('- Ela também terá CALLS INDIVIDUAIS com o time de Produto e de Treinamento Comercial. Pode citar nos "proximos_passos", sem inventar horário.');
@@ -405,7 +409,7 @@ NOS PRÓXIMOS PASSOS, LEMBRE (o cronograma de calls é fixo e a gente já insere
 ${incluir.join("\n")}
 
 === DIAGNÓSTICO DO CLIENTE ===
-${linhas||"(preencha o formulário primeiro)"}`;
+${linhas||"(preencha o formulário primeiro)"}${ajBloco}`;
   copy(p,'planoMsg','Comando copiado. Cole no Gemini.');
 }
 
@@ -447,7 +451,7 @@ function dl(blob,name){ const a=document.createElement('a'); a.href=URL.createOb
 function novoCliente(){
   if(!confirm('Isto limpa TODOS os campos pra começar um novo cliente. Já salvou o rascunho e o plano deste? Clique OK só se sim.')) return;
   allIds().forEach(id=>{ const el=document.getElementById('fld_'+id); if(el){ el.value=''; autoGrow(el); } });
-  ['src_transc','src_bullets','jsonIn','planoIn','planoCliente'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+  ['src_transc','src_bullets','jsonIn','planoIn','planoCliente','planoAjustes'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
   const pd=document.getElementById('planoDoc'); if(pd) pd.style.display='none';
   ['promptMsg','fillMsg','planoMsg','formMsg'].forEach(id=>{ const el=document.getElementById(id); if(el) el.textContent=''; });
   fmsg('Tela limpa. Pode começar o próximo cliente.');
