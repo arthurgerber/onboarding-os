@@ -367,6 +367,42 @@ function parseFill(raw){
   });
   return Object.keys(o).length? o : null;
 }
+function parsePlano(raw){
+  if(!raw) return null;
+  const j=looseJSON(raw);
+  const jok = j && (j.abertura||j.acoes||j.metas||j.estrategia||j.proximos_passos);
+  const o={metas:{},estrategia:[],acoes:[],aplicar:[]};
+  let cur=null, got=0;
+  const sep=s=>{ let p=s.split(/\s*\|\|\s*/); if(p.length<2) p=s.split(/\s*\|\s*/); return p.map(x=>x.trim()); };
+  (raw||'').split(/\r?\n/).forEach(line=>{
+    const m=line.match(/^\s*([A-Za-zÀ-ÿ0-9 ]{3,22}?)\s*:\s*(.*)$/);
+    if(m){
+      const lab=m[1].trim().toUpperCase().replace(/\s+/g,' ');
+      const val=m[2].trim();
+      if(lab==='ABERTURA'){o.abertura=val;cur='abertura';got++;return;}
+      if(lab==='DIAGNOSTICO'||lab==='DIAGNÓSTICO'){o.diagnostico=val;cur='diagnostico';got++;return;}
+      if(lab==='GARGALO'){o.gargalo=val;cur='gargalo';got++;return;}
+      if(lab==='PROXIMOS'||lab==='PRÓXIMOS'||lab==='PROXIMOS PASSOS'||lab==='PRÓXIMOS PASSOS'){o.proximos_passos=val;cur='proximos_passos';got++;return;}
+      if(lab==='META 90'||lab==='META90'){o.metas.d90=val;cur=null;got++;return;}
+      if(lab==='META 6'||lab==='META 6M'||lab==='META6'){o.metas.m6=val;cur=null;got++;return;}
+      if(lab==='META 12'||lab==='META 12M'||lab==='META12'){o.metas.m12=val;cur=null;got++;return;}
+      if(lab==='ESTRATEGIA'||lab==='ESTRATÉGIA'){const p=sep(val); if(p[0])o.estrategia.push({titulo:p[0],descricao:p[1]||''});cur=null;got++;return;}
+      if(lab==='ACAO'||lab==='AÇÃO'||lab==='ACÃO'||lab==='AÇAO'){const p=sep(val); if(p[0])o.acoes.push({passo:p[0],porque:p[1]||'',quando:p[2]||''});cur=null;got++;return;}
+      if(lab==='APLICAR'){const p=sep(val); if(p[0])o.aplicar.push({area:p[0],agora:p[1]||'',juntos:p[2]||''});cur=null;got++;return;}
+      if(cur){ o[cur]+=' '+line.trim(); return; }
+      return;
+    } else if(cur && line.trim()){ o[cur]+=' '+line.trim(); }
+  });
+  const labeledOk = got>=4 && (o.abertura||o.acoes.length||o.metas.d90);
+  if(labeledOk){
+    if(!o.estrategia.length) delete o.estrategia;
+    if(!o.acoes.length) delete o.acoes;
+    if(!o.aplicar.length) delete o.aplicar;
+    if(!Object.keys(o.metas).length) delete o.metas;
+    return o;
+  }
+  return jok? j : (j||null);
+}
 function preencherDoJSON(){
   let raw=document.getElementById('jsonIn').value;
   let obj=parseFill(raw);
@@ -397,20 +433,20 @@ COMO ESCREVER (regra dura):
 - Direto e específico: cada frase tem que dizer algo, sem encher linguiça. Priorize o gargalo comercial.
 - As três metas (90 dias, 6 meses, 12 meses) PRECISAM ter um número ou marco mensurável (ex.: taxa de conversão, número de reuniões, faturamento). Nada de meta vaga tipo "ganhar ritmo" ou "ter previsibilidade" sem número.\n- Se citar horário, deixe claro que é horário de Brasília.
 
-Responda SÓ com um JSON entre <json> e </json>, com estas chaves:
-<json>
-{
- "abertura": "1 parágrafo curto e caloroso. NÃO cumprimente pelo nome nem escreva Oi/Olá (o nome já está na capa). Vá direto: mostra que a gente ouviu e diz o que é este plano.",
- "diagnostico": "2 parágrafos curtos: onde você está hoje (momento, estrutura) e qual o gargalo principal.",
- "metas": {"d90":"meta de 90 dias COM número ou marco mensurável", "m6":"meta de 6 meses COM número ou marco mensurável", "m12":"meta de 12 meses COM número ou marco mensurável"},
- "estrategia": [{"titulo":"nome da frente","descricao":"o que é e por que importa pra você"}],
- "acoes": [{"passo":"ação concreta","porque":"por que fazer, ligado ao gargalo e à meta","quando":"quando ou prioridade"}],
- "aplicar": [{"area":"Comercial | Produto | Tráfego | Estratégia","agora":"uma coisa PRÁTICA e específica que a pessoa já consegue aplicar sozinha essa semana, tirada da situação real dela","juntos":"o que a gente vai aperfeiçoar junto ao longo do acompanhamento nessa área"}],
- "proximos_passos": "o que acontece agora E o que o cliente vai receber (o plano, os acessos, as calls e encontros ao vivo). A pessoa JÁ está no grupo, então NÃO diga que ela vai entrar no grupo. Curto e direto."
-}
-</json>
-Use de 3 a 5 itens em "estrategia" e de 4 a 7 em "acoes".
-Em "aplicar", use de 2 a 4 áreas (Comercial, Produto, Tráfego, Estratégia), só as que fazem sentido pros dados dela. Seja específico e prático (ex.: um critério de qualificação de lead, um ajuste no follow-up, um teste de oferta), NUNCA conselho genérico de internet. Se não houver dado suficiente pra uma área, não invente: deixe de fora.
+Responda EXATAMENTE neste formato de etiquetas, uma por linha. Sem JSON, sem markdown, sem asteriscos, sem <tags>. Cada etiqueta começa no início da linha:
+
+ABERTURA: 1 parágrafo curto e caloroso, tudo em uma linha. NÃO cumprimente pelo nome nem escreva Oi ou Olá (o nome já está na capa). Vá direto: mostre que a gente ouviu e diga o que é este plano.
+DIAGNOSTICO: 2 a 3 frases numa linha só, onde a pessoa está hoje (momento e estrutura).
+GARGALO: 1 a 2 frases sobre o gargalo principal, foco no comercial.
+META 90: meta de 90 dias COM número ou marco mensurável.
+META 6: meta de 6 meses COM número ou marco mensurável.
+META 12: meta de 12 meses COM número ou marco mensurável.
+ESTRATEGIA: titulo da frente || o que é e por que importa pra você
+ACAO: ação concreta || por que fazer, ligado ao gargalo e à meta || quando ou prioridade
+APLICAR: área (Comercial, Produto, Tráfego ou Estratégia) || uma coisa prática que ela já aplica sozinha essa semana || o que a gente vai aperfeiçoar junto
+PROXIMOS: o que acontece agora e o que ela recebe (o plano, os acessos, as calls). Ela JÁ está no grupo, então NÃO diga que ela vai entrar no grupo. Curto e direto.
+
+Regras do formato: repita a linha ESTRATEGIA de 3 a 5 vezes (uma por frente). Repita ACAO de 4 a 7 vezes. Repita APLICAR de 2 a 4 vezes, só as áreas que fazem sentido pros dados dela; se não houver dado pra uma área, deixe de fora. Dentro de ESTRATEGIA, ACAO e APLICAR use || para separar os campos, e não use || em nenhum outro lugar. Seja específico e prático (ex.: um critério de qualificação de lead, um ajuste no follow-up, um teste de oferta), nunca conselho genérico de internet.
 
 NOS PRÓXIMOS PASSOS, LEMBRE (o cronograma de calls é fixo e a gente já insere no documento, NÃO invente):
 ${incluir.join("\n")}
@@ -422,8 +458,8 @@ ${linhas||"(preencha o formulário primeiro)"}${ajBloco}`;
 
 function montarPlano(){
   let raw=document.getElementById('planoIn').value;
-  let o=looseJSON(raw);
-  if(!o){ alert('Não achei um JSON válido. Copie a resposta inteira do Gemini e cole no campo.'); return; }
+  let o=parsePlano(raw);
+  if(!o){ alert('Não achei os dados do plano. Copie a resposta inteira da IA (as linhas ABERTURA:, ACAO:, etc.) e cole no campo.'); return; }
   const cli=(document.getElementById('planoCliente').value.trim()||getData().id_empresa||'Cliente');
   const esc=t=>String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   const PP=t=>esc(t).split(/\n+/).filter(Boolean).map(x=>`<p>${x}</p>`).join('');
