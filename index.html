@@ -205,13 +205,14 @@ header{background:var(--ink);color:#fff;border-bottom:5px solid var(--lime);posi
 
 <script>
 const CALLS_SEMANA=[
- ["Segunda-feira","10h","Treinamento de SDR (pré-vendas)"],
- ["Terça-feira","10h","Treinamento de closer (vendedor)"],
- ["Quinta-feira","10h","Treinamento de SDR (pré-vendas)"],
- ["Quinta-feira","15h","Estratégia, marketing e conteúdo (com Antônio da Silva)"],
- ["Sexta-feira","10h","Treinamento de closer (vendedor)"],
- ["Sexta-feira","16h","Estratégia, marketing e tráfego (com João Matias)"]
+ ["Segunda-feira","10h","Treinamento de pré-vendas (SDR)"],
+ ["Terça-feira","19h","Treinamento de vendas (Closer)"],
+ ["Quinta-feira","15h","Estratégia, Marketing e Conteúdo (com Antônio da Silva)"],
+ ["Quinta-feira","19h","Treinamento de vendas (Closer)"],
+ ["Sexta-feira","10h","Treinamento de pré-vendas (SDR)"],
+ ["Sexta-feira","16h","Estratégia, Marketing e Tráfego (com João Matias)"]
 ];
+const CALLS_LINK="daily.antoniodasilva.com.br";
 const FIELDS = [
  {g:"Abertura e confirmação de cadastro", tag:"Reunião 1", cond:"Aqui não é pra colher dado novo: é pra CONFIRMAR o que a gente já tem no cadastro (veio da venda). Quebra o gelo primeiro (de onde é, como tá o dia). Depois: “Vou confirmar uns dados rápidos com você antes da gente começar, tá?” Se algo estiver diferente, corrige na hora.", items:[
    ["cad_nome","Nome completo",'“Você é o [nome], é isso? Teu nome completo é [nome], certo?”',""],
@@ -434,7 +435,7 @@ function montarPlano(){
   if(o.aplicar&&o.aplicar.length) b+=`<div class="pgbrk"></div><h3 class="blk">O que você já pode aplicar</h3><p style="margin-bottom:14px;color:#4a5563">Coisas práticas pra começar agora, e o que a gente vai aperfeiçoar junto ao longo do acompanhamento.</p>`+o.aplicar.map(a=>`<div class="apl"><span class="ar">${esc(a.area)}</span><div class="ag"><span class="lbl">Aplique agora:</span> ${esc(a.agora)}</div>${a.juntos?`<div class="ju"><span class="lbl">Vamos aperfeiçoar juntos:</span> ${esc(a.juntos)}</div>`:''}</div>`).join('');
   const semana=(document.getElementById('opt_semana')||{}).checked;
   const indiv=(document.getElementById('opt_individuais')||{}).checked;
-  if(semana){ b+=`<div class="pgbrk"></div><div class="keep"><h3 class="blk">Cronograma das calls da semana</h3><table class="wsched"><thead><tr><th>Dia</th><th>Horário</th><th>Encontro</th></tr></thead><tbody>`+CALLS_SEMANA.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('')+`</tbody></table><div class="obs">Horários no fuso de Brasília.</div></div>`; }
+  if(semana){ b+=`<div class="pgbrk"></div><div class="keep"><h3 class="blk">Cronograma das calls da semana</h3><table class="wsched"><thead><tr><th>Dia</th><th>Horário</th><th>Encontro</th></tr></thead><tbody>`+CALLS_SEMANA.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('')+`</tbody></table><div class="obs">Horários no fuso de Brasília. Acesso às calls: ${esc(CALLS_LINK)}</div></div>`; }
   if(indiv){ b+=`<p style="margin-top:12px">Além das calls da semana, você também terá <b>calls individuais</b> com o nosso time de Produto e de Treinamento Comercial. A gente agenda esses encontros direto com você.</p>`; }
   if(o.proximos_passos) b+=`<div class="pgbrk"></div><h3 class="blk">Próximos passos</h3><div class="nextbox"><div class="h">O QUE ACONTECE AGORA</div>${PP(o.proximos_passos)}</div>`;
   b+=`<div style="margin-top:32px;padding-top:18px;border-top:2px solid #C6D436"><p style="font-weight:800;color:#0F0F0F;font-size:18px;margin:0">Bem-vindo ao mundo real.</p></div>`;
