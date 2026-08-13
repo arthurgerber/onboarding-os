@@ -106,6 +106,7 @@ header{background:var(--ink);color:#fff;border-bottom:5px solid var(--lime);posi
   <button class="tab on" data-p="form">1. Roteiro &amp; Formulário</button>
   <button class="tab" data-p="auto">2. Preenchimento rápido</button>
   <button class="tab" data-p="plano">3. Plano Estratégico</button>
+  <button class="tab" data-p="reabrir">Reabrir plano</button>
   <button class="tab" data-p="ajuda">Como usar</button>
 </div>
 <div class="wrap">
@@ -175,13 +176,23 @@ header{background:var(--ink);color:#fff;border-bottom:5px solid var(--lime);posi
       <div class="row" style="margin-top:12px"><button class="btn lime" onclick="copiarPromptPlano()">Copiar comando do Plano</button><span id="planoMsg" class="ok"></span></div>
       <div class="f"><label>Cole aqui a resposta do Gemini (o bloco json)</label><textarea id="planoIn" class="big" placeholder="Cole aqui o texto do plano estratégico gerado..."></textarea></div>
       <div class="f"><label>Nome do cliente / empresa (aparece no topo)</label><input id="planoCliente" placeholder="Ex.: Lucas / Empresa X"></div>
-      <div class="row"><button class="btn" onclick="montarPlano()">Montar documento</button><button class="btn ghost" onclick="window.print()">Imprimir / Salvar PDF</button></div>
+      <div class="row"><button class="btn" onclick="montarPlano()">Montar documento</button><button class="btn ghost" onclick="window.print()">Imprimir / Salvar PDF</button><button class="btn ghost" onclick="baixarPlanoHTML()">Baixar plano (.html)</button></div>
       <div class="note" style="margin-top:10px;color:#5C6B7E;font-size:13px">Na janela que abrir, é só escolher <b>Destino: Salvar como PDF</b> e salvar. As cores, a capa preta e o layout já saem prontos, sem precisar mexer em nada.</div>
     </div>
     <div id="planoDica" class="hint noprint" style="display:none;background:#EFF3D8;border-left-color:#C6D436"><b>Pré-visualização editável.</b> Clique em qualquer texto do documento abaixo pra ajustar direto aqui (uma meta, uma frase, o título) antes de salvar o PDF. Pra mudança grande, use o campo "Ajustes" lá em cima e gere de novo pelo Gemini.</div>
     <div id="planoDoc">
       <div class="cover"><img id="planoLogo" alt="Grupo Silva"><div class="kick">GRUPO SILVA · CUSTOMER SUCCESS</div><h1>Plano</h1><div class="cli" id="planoCli"></div><div class="meta">Feito pra você, com base no nosso diagnóstico</div></div>
       <div class="page"><div id="planoBody"></div></div>
+    </div>
+  </div>
+
+  <div class="panel" id="reabrir">
+    <div class="sec">
+      <h2>Reabrir plano pra editar</h2>
+      <div class="hint" style="background:#EFF3D8;border-left-color:#C6D436"><b>Reabra um plano que você já baixou pra mexer de novo.</b><br>Suba o arquivo <b>.html</b> do plano (o que sai no botão "Baixar plano (.html)", não o PDF). Ele volta editável na aba 3: você ajusta direto na tela, ou manda a IA refinar de novo pelo campo "Ajustes", imprime o PDF novo, e sobe o próximo. Um por vez.</div>
+      <div class="f" style="margin-top:12px"><label>Arquivo do plano (.html)</label><input type="file" accept=".html,.htm,text/html" onchange="reabrirPlanoArquivo(this)"></div>
+      <div id="reabrirMsg" style="margin-top:10px;color:#5C6B7E;font-size:13px"></div>
+      <div class="hint" style="margin-top:12px">Obs.: só reabrem os planos salvos pelo botão <b>Baixar plano (.html)</b>. Um PDF não reabre pra editar.</div>
     </div>
   </div>
 
@@ -494,6 +505,37 @@ function baixarJSON(){ const blob=new Blob([JSON.stringify(getData(),null,2)],{t
 function carregarJSON(ev){ const f=ev.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=()=>{ try{ const o=JSON.parse(r.result); allIds().forEach(id=>{ if(o[id]!==undefined){const el=document.getElementById('fld_'+id); if(el){el.value=o[id];autoGrow(el);}} }); fmsg('Rascunho carregado.'); }catch(e){ alert('Arquivo inválido.'); } }; r.readAsText(f); }
 function baixarCSV(){ const d=getData(); const ids=allIds(); const esc=v=>'"'+String(v||'').replace(/"/g,'""')+'"'; const csv=ids.map(labelOf).map(esc).join(',')+'\n'+ids.map(id=>esc(d[id])).join(','); dl(new Blob(['﻿'+csv],{type:'text/csv'}),(d.id_empresa||'cliente').replace(/[^a-z0-9]/gi,'_')+'_linha.csv'); fmsg('Linha da planilha baixada.'); }
 function dl(blob,name){ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; a.click(); URL.revokeObjectURL(a.href); }
+function baixarPlanoHTML(){
+  const pd=document.getElementById('planoDoc');
+  if(!pd||!(document.getElementById('planoBody').innerHTML||'').trim()){ alert('Monte o documento primeiro, no botão Montar documento.'); return; }
+  const cli=(document.getElementById('planoCli').textContent||'Cliente');
+  const css=Array.from(document.querySelectorAll('style')).map(s=>s.innerHTML).join('\n');
+  const payload={v:1,cliente:cli,opts:{semana:(document.getElementById('opt_semana')||{}).checked,individuais:(document.getElementById('opt_individuais')||{}).checked},form:getData(),html:pd.innerHTML};
+  const b64=btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+  const doc='<!doctype html><html lang="pt-br"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Plano '+cli+' - Grupo Silva</title><style>'+css+' #planoDoc{display:block!important} body{background:#eef0f2} .wrap{max-width:840px;margin:24px auto;padding:0 16px} .rehint{max-width:840px;margin:12px auto 0;padding:10px 16px;font:13px/1.5 system-ui,-apple-system,sans-serif;color:#5C6B7E} @media print{.wrap{margin:0!important;padding:0!important}}</style></head><body><div class="rehint noprint">Para gerar o PDF: aperte Ctrl+P (Cmd+P no Mac) e salve como PDF. Para editar de novo: suba este arquivo na aba Reabrir plano do Onboarding OS.</div><div class="wrap"><div id="planoDoc">'+pd.innerHTML+'</div></div><script type="application/json" id="osplano">'+b64+'<\/script></body></html>';
+  dl(new Blob([doc],{type:'text/html'}),'Plano_'+(cli.replace(/[^a-z0-9]/gi,'_')||'cliente')+'.html');
+  const m=document.getElementById('planoMsg'); if(m) m.textContent='Plano baixado (.html). Guarde junto com o PDF pra poder reabrir depois.';
+}
+function reabrirPlanoArquivo(input){
+  const f=input.files&&input.files[0]; if(!f) return;
+  const rd=new FileReader();
+  rd.onload=function(e){
+    let payload=null;
+    try{ const doc=new DOMParser().parseFromString(String(e.target.result),'text/html'); const s=doc.getElementById('osplano'); if(s) payload=JSON.parse(decodeURIComponent(escape(atob(s.textContent.trim())))); }catch(err){}
+    const msg=document.getElementById('reabrirMsg');
+    if(!payload||!payload.html){ if(msg) msg.textContent='Esse arquivo não é um plano reabrível. Suba o .html gerado pela plataforma (o PDF não reabre pra editar).'; input.value=''; return; }
+    if(payload.form){ allIds().forEach(function(id){ const el=document.getElementById('fld_'+id); if(el&&payload.form[id]!=null){ el.value=payload.form[id]; if(typeof autoGrow==='function') autoGrow(el);} }); }
+    const pc=document.getElementById('planoCliente'); if(pc&&payload.cliente) pc.value=payload.cliente;
+    if(payload.opts){ const a=document.getElementById('opt_semana'); if(a)a.checked=!!payload.opts.semana; const b=document.getElementById('opt_individuais'); if(b)b.checked=!!payload.opts.individuais; }
+    const pd=document.getElementById('planoDoc'); pd.innerHTML=payload.html; pd.setAttribute('contenteditable','true'); pd.style.display='block';
+    const dica=document.getElementById('planoDica'); if(dica) dica.style.display='block';
+    if(msg) msg.textContent='Plano reaberto. Você foi levado pra aba 3, edite e imprima.';
+    const tp=document.querySelector('.tab[data-p="plano"]'); if(tp) tp.click();
+    pd.scrollIntoView({behavior:'smooth'});
+    input.value='';
+  };
+  rd.readAsText(f);
+}
 function novoCliente(){
   if(!confirm('Isto limpa TODOS os campos pra começar um novo cliente. Já salvou o rascunho e o plano deste? Clique OK só se sim.')) return;
   allIds().forEach(id=>{ const el=document.getElementById('fld_'+id); if(el){ el.value=''; autoGrow(el); } });
