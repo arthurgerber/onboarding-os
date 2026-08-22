@@ -164,22 +164,39 @@ header{background:var(--ink);color:#fff;border-bottom:5px solid var(--lime);posi
         <div class="step"><div class="n">2</div><div class="txt">Clique em <b>Copiar comando do Plano</b>. Ele já leva os dados do cliente junto, prontos.</div></div>
         <div class="step"><div class="n">3</div><div class="txt">Cole na <b>sua IA</b> (Gemini, ChatGPT ou Claude; no Gemini use o modo <b>Flash</b>, nunca o "Raciocínio"), envie e <b>copie a resposta inteira</b> (o bloco &lt;json&gt;).</div></div>
         <div class="step"><div class="n">4</div><div class="txt">Cole a resposta no campo abaixo, escreva o <b>nome do cliente</b> e clique em <b>Montar documento</b>.</div></div>
-        <div class="step"><div class="n">5</div><div class="txt"><b>Revise</b>, clique em <b>Imprimir / Salvar PDF</b> e entregue. Esse PDF é o documento <b>daquele cliente</b>.</div></div>
-        <div class="step"><div class="n">6</div><div class="txt"><b>Vai poder mexer nesse plano depois? Baixe o .html.</b> Clique em <b>Baixar plano (.html)</b> e guarde esse arquivo junto com o PDF. É ele, não o PDF, que reabre pra editar (na aba <b>Reabrir plano</b>). Quando não precisar mais alterar, abra esse .html e aperte Ctrl+P que sai o PDF idêntico.</div></div>
+        <div class="step"><div class="n">5</div><div class="txt"><b>Revise</b> e clique em <b>Baixar PDF + HTML</b>. Baixa os dois de uma vez: o <b>PDF</b> é o documento que você entrega ao cliente.</div></div>
+        <div class="step"><div class="n">6</div><div class="txt"><b>Guarde o HTML pra editar depois.</b> O <b>.html</b> que baixou junto é o que reabre pra editar (na aba <b>Reabrir plano</b>), o PDF não reabre. Precisar do PDF de novo? Abra o .html e Ctrl+P, ou clique em <b>Baixar PDF + HTML</b> de novo.</div></div>
       </div>
       <div class="f" style="margin-top:6px"><label>O que entra nos próximos passos deste cliente</label>
         <div style="display:flex;flex-direction:column;gap:9px;margin-top:7px">
           <label style="display:flex;align-items:center;gap:9px;font-weight:600;font-size:14px;cursor:pointer"><input type="checkbox" id="opt_semana" checked style="width:18px;height:18px;accent-color:#C6D436"> Cronograma das calls da semana (as calls semanais de acompanhamento)</label>
           <label style="display:flex;align-items:center;gap:9px;font-weight:600;font-size:14px;cursor:pointer"><input type="checkbox" id="opt_individuais" style="width:18px;height:18px;accent-color:#C6D436"> Adicionar calls individuais (com o time de Produto e de Treinamento Comercial)</label>
+          <label style="display:flex;align-items:center;gap:9px;font-weight:600;font-size:14px;cursor:pointer"><input type="checkbox" id="opt_script" onchange="document.getElementById('scriptOpts').style.display=this.checked?'block':'none'" style="width:18px;height:18px;accent-color:#C6D436"> Incluir script de abordagem comercial (copy de prospecção pro vendedor)</label>
+          <div id="scriptOpts" style="display:none;margin:6px 0 0 27px;padding:10px 14px;background:#F6F8EA;border:1px solid #E2E6EA;border-radius:8px">
+            <div style="font-size:13px;color:#5C6B7E;font-weight:700;margin-bottom:6px">Canais do script:</div>
+            <div style="display:flex;flex-wrap:wrap;gap:14px">
+              <label style="display:flex;align-items:center;gap:7px;font-size:13.5px;cursor:pointer"><input type="checkbox" id="ch_wpp" checked style="width:16px;height:16px;accent-color:#C6D436"> WhatsApp</label>
+              <label style="display:flex;align-items:center;gap:7px;font-size:13.5px;cursor:pointer"><input type="checkbox" id="ch_insta" style="width:16px;height:16px;accent-color:#C6D436"> Instagram</label>
+              <label style="display:flex;align-items:center;gap:7px;font-size:13.5px;cursor:pointer"><input type="checkbox" id="ch_liga" style="width:16px;height:16px;accent-color:#C6D436"> Ligação</label>
+              <label style="display:flex;align-items:center;gap:7px;font-size:13.5px;cursor:pointer"><input type="checkbox" id="ch_visita" style="width:16px;height:16px;accent-color:#C6D436"> Visita presencial</label>
+            </div>
+            <div style="margin-top:10px;font-size:13.5px;color:#0F0F0F"><label for="script_cta" style="color:#5C6B7E;font-size:13px;font-weight:700">Converter o lead para:</label>
+              <select id="script_cta" style="margin-left:6px;padding:4px 8px;border:1px solid #E2E6EA;border-radius:6px;font-size:13.5px">
+                <option value="auto">A IA escolhe pelo nicho</option>
+                <option value="call">Reunião / call online</option>
+                <option value="ligacao">Ligação</option>
+                <option value="visita">Visita presencial</option>
+              </select>
+            </div>
+          </div>
         </div>
       </div>
       <div class="f" style="margin-top:6px"><label>Ajustes ou complementos (opcional)</label><textarea id="planoAjustes" placeholder="Ex.: deixa a meta de 6 meses com número; tira frases motivacionais; adiciona uma ação sobre pós-venda; foca mais no residencial. Escreva o que quer diferente e o comando já leva junto."></textarea></div>
       <div class="row" style="margin-top:12px"><button class="btn lime" onclick="copiarPromptPlano()">Copiar comando do Plano</button><span id="planoMsg" class="ok"></span></div>
       <div class="f"><label>Cole aqui a resposta do Gemini (o bloco json)</label><textarea id="planoIn" class="big" placeholder="Cole aqui o texto do plano estratégico gerado..."></textarea></div>
       <div class="f"><label>Nome do cliente / empresa (aparece no topo)</label><input id="planoCliente" placeholder="Ex.: Lucas / Empresa X"></div>
-      <div class="row"><button class="btn" onclick="montarPlano()">Montar documento</button><button class="btn ghost" onclick="window.print()">Imprimir / Salvar PDF</button><button class="btn ghost" onclick="baixarPlanoHTML()">Baixar plano (.html)</button></div>
-      <div class="note" style="margin-top:6px;color:#5C6B7E;font-size:13px"><b>Baixar plano (.html):</b> baixe este, para poder editar depois.</div>
-      <div class="note" style="margin-top:10px;color:#5C6B7E;font-size:13px">Na janela que abrir, é só escolher <b>Destino: Salvar como PDF</b> e salvar. As cores, a capa preta e o layout já saem prontos, sem precisar mexer em nada.</div>
+      <div class="row"><button class="btn" onclick="montarPlano()">Montar documento</button><button class="btn ghost" onclick="baixarTudo()">Baixar PDF + HTML</button></div>
+      <div class="note" style="margin-top:10px;color:#5C6B7E;font-size:13px"><b>Baixar PDF + HTML:</b> um clique baixa o HTML na hora e abre a janela do PDF (escolha <b>Salvar como PDF</b>). Manda o <b>PDF</b> pro cliente e guarda o <b>HTML</b>: se precisar mudar depois, sobe o HTML na aba <b>Reabrir plano</b>.</div>
     </div>
     <div id="planoDica" class="hint noprint" style="display:none;background:#EFF3D8;border-left-color:#C6D436"><b>Pré-visualização editável.</b> Clique em qualquer texto do documento abaixo pra ajustar direto aqui (uma meta, uma frase, o título) antes de salvar o PDF. Pra mudança grande, use o campo "Ajustes" lá em cima e gere de novo pelo Gemini.</div>
     <div id="planoDoc">
@@ -207,7 +224,7 @@ header{background:var(--ink);color:#fff;border-bottom:5px solid var(--lime);posi
       <div class="step"><div class="n">3</div><div class="txt"><b>Depois da call:</b> cole a gravação/transcrição + seus bullets na aba 2, gere o comando, jogue no Gemini, cole o JSON de volta e <b>revise cada campo</b> na aba 1. A IA erra, a conferência é sua.</div></div>
       <div class="step"><div class="n">4</div><div class="txt"><b>Entrega e próximos passos:</b> na aba 3, gere o comando do Plano, jogue no Gemini, cole o texto e monte o documento com a nossa ID. Imprima/PDF e entregue. Deixe claro o que ele recebe (plano, acessos, relatórios) e direcione pelos encontros ao vivo: mostre o card, diga quais fazem sentido pra ele (com o Antônio/João Matias pra tal ponto, comercial em tal dia), que o link vem no grupo e a gente reforça toda semana.</div></div>
       <div class="step"><div class="n">5</div><div class="txt"><b>Guardar e trocar de cliente:</b> salve o rascunho (.json) e o PDF do plano, <b>Baixar linha p/ planilha</b> (aba 1) pra planilha mestre (uma linha por cliente), e clique em <b>Novo cliente (limpar)</b> pra começar o próximo do zero.</div></div>
-      <div class="step"><div class="n">6</div><div class="txt"><b>Reabrir um plano depois:</b> se um dia precisar mexer num plano já entregue, o segredo é ter baixado o <b>.html</b> dele (botão <b>Baixar plano (.html)</b> na aba 3). Vá na aba <b>Reabrir plano</b>, suba esse .html e ele volta editável na aba 3: ajuste na tela ou pela IA (campo Ajustes), imprima o PDF novo, e sobe o próximo. Um por vez. O <b>PDF não reabre</b>, só o .html. E pra tirar o PDF a partir do .html é só abrir e Ctrl+P.</div></div>
+      <div class="step"><div class="n">6</div><div class="txt"><b>Reabrir um plano depois:</b> se um dia precisar mexer num plano já entregue, o segredo é ter baixado o <b>.html</b> dele (o botão <b>Baixar PDF + HTML</b> na aba 3 baixa os dois juntos). Vá na aba <b>Reabrir plano</b>, suba esse .html e ele volta editável na aba 3: ajuste na tela ou pela IA (campo Ajustes), imprima o PDF novo, e sobe o próximo. Um por vez. O <b>PDF não reabre</b>, só o .html. E pra tirar o PDF a partir do .html é só abrir e Ctrl+P.</div></div>
       <div class="hint" style="margin-top:8px;background:#0F0F0F;color:#fff;border-left-color:#C6D436"><b style="color:#C6D436">O que sai por cliente:</b> 1 formulário preenchido (aba 1) + 1 plano estratégico em PDF (aba 3). Sempre um de cada, por cliente.</div>
       <div class="hint" style="margin-top:8px"><b>E se precisar mudar ou complementar?</b><br>No <b>preenchimento</b> (aba 1): é só digitar direto no campo. Todo campo é editável, você corrige, completa ou apaga na mão, sem precisar do Gemini. É a sua revisão.<br>No <b>plano</b> (aba 3): escreva no campo <b>"Ajustes ou complementos"</b> o que quer diferente (ex.: "meta de 6 meses com número", "tira frases motivacionais", "adiciona uma ação de pós-venda"), clique em <b>Copiar comando</b> de novo (ele já leva os ajustes junto), jogue no Gemini, cole a resposta nova no campo e clique em <b>Montar documento</b>. Sai o plano corrigido. Dá pra repetir quantas vezes quiser, igual uma conversa.</div>
       <div class="hint" style="margin-top:8px"><b>Regra do manual:</b> captura vira entrega, toda vez. Todo bloco que o cliente responde tem que virar algo que ele recebe de volta.</div>
@@ -403,6 +420,10 @@ function parsePlano(raw){
       if(lab==='ESTRATEGIA'||lab==='ESTRATÉGIA'){const p=sep(val); if(p[0])o.estrategia.push({titulo:p[0],descricao:p[1]||''});cur=null;got++;return;}
       if(lab==='ACAO'||lab==='AÇÃO'||lab==='ACÃO'||lab==='AÇAO'){const p=sep(val); if(p[0])o.acoes.push({passo:p[0],porque:p[1]||'',quando:p[2]||''});cur=null;got++;return;}
       if(lab==='APLICAR'){const p=sep(val); if(p[0])o.aplicar.push({area:p[0],agora:p[1]||'',juntos:p[2]||''});cur=null;got++;return;}
+      if(lab==='CANAL'){ if(!o.script)o.script={canais:[],objecoes:[],cadencia:''}; o.script.canais.push({nome:val,blocos:[]}); o.script._cur=o.script.canais[o.script.canais.length-1]; cur=null; return; }
+      if(lab==='BLOCO'){ if(o.script&&o.script._cur){ const q=sep(val); if(q[0])o.script._cur.blocos.push({titulo:q[0],texto:q[1]||''}); } cur=null; return; }
+      if(lab==='OBJECAO'||lab==='OBJEÇÃO'){ if(!o.script)o.script={canais:[],objecoes:[],cadencia:''}; const q=sep(val); if(q[0])o.script.objecoes.push({obj:q[0].replace(/^["'“”]+|["'“”]+$/g,''),resp:q[1]||''}); cur=null; return; }
+      if(lab==='CADENCIA'||lab==='CADÊNCIA'){ if(!o.script)o.script={canais:[],objecoes:[],cadencia:''}; o.script.cadencia=val; cur=null; return; }
       if(cur){ o[cur]+=' '+line.trim(); return; }
       return;
     } else if(cur && line.trim()){ o[cur]+=' '+line.trim(); }
@@ -413,6 +434,7 @@ function parsePlano(raw){
     if(!o.acoes.length) delete o.acoes;
     if(!o.aplicar.length) delete o.aplicar;
     if(!Object.keys(o.metas).length) delete o.metas;
+    if(o.script){ if(o.script._cur) delete o.script._cur; if(!o.script.canais.length&&!o.script.objecoes.length&&!o.script.cadencia) delete o.script; }
     return o;
   }
   return jok? j : (j||null);
@@ -438,13 +460,48 @@ function copiarPromptPlano(){
   if(semana) incluir.push('- A pessoa participa das nossas CALLS AO VIVO da semana (treinamentos e estratégia). NÃO invente dias nem horários: a gente já coloca o cronograma fixo no documento. Só cite que ela terá esses encontros toda semana.');
   if(indiv) incluir.push('- Ela também terá CALLS INDIVIDUAIS com o time de Produto e de Treinamento Comercial. Pode citar nos "proximos_passos", sem inventar horário.');
   if(!incluir.length) incluir.push('- Fale só do acompanhamento contínuo, sem inventar cronograma de calls.');
+  let scriptBloco='';
+  if((document.getElementById('opt_script')||{}).checked){
+    const canais=[];
+    if((document.getElementById('ch_wpp')||{}).checked) canais.push('WhatsApp');
+    if((document.getElementById('ch_insta')||{}).checked) canais.push('Instagram');
+    if((document.getElementById('ch_liga')||{}).checked) canais.push('Ligação (cold call)');
+    if((document.getElementById('ch_visita')||{}).checked) canais.push('Visita presencial');
+    if(!canais.length) canais.push('WhatsApp');
+    const ctaSel=((document.getElementById('script_cta')||{}).value)||'auto';
+    const ctaMap={auto:'o próximo passo que mais converte nesse nicho, escolha entre uma reunião/call, uma ligação de apresentação ou uma visita presencial conforme o ramo do cliente',call:'agendar uma reunião/call de apresentação',ligacao:'agendar uma ligação de apresentação',visita:'agendar uma visita presencial'};
+    const cta=ctaMap[ctaSel]||ctaMap.auto;
+    const SF=`=== TAREFA EXTRA: ESCREVER O SCRIPT DE ABORDAGEM ===
+Além do plano acima, escreva um SCRIPT DE PROSPECÇÃO no fim da resposta, depois do PROXIMOS. Aqui você deixa de ser consultor e vira COPYWRITER SÊNIOR de resposta direta, especialista em abordagem fria B2B. O objetivo do script é o vendedor CONVERTER o lead em [CTA].
+
+Regras de copy (duras, sem exceção):
+- Fale a língua do NICHO e do PRODUTO deste cliente, use o diagnóstico acima. Cite o dia a dia real do lead: o que ele vende, a dor que ele sente e o que ele ganha na prática.
+- A primeira mensagem tem UM objetivo: ganhar a resposta. Curta, com uma pergunta ou provocação certeira sobre o negócio dele. Nunca abra com "sou fulano da empresa X" nem com textão.
+- Ancore no resultado, na dor e na praticidade que importam pra ESSE nicho. Venda o que ele ganha, não a ficha técnica do produto.
+- NÃO use preço, custo ou margem como gancho. Preço só entra se o lead objetar preço.
+- Todo o script empurra pra [CTA]. Feche sempre de forma assumida, conduzindo o próximo passo, nunca perguntando "você quer?".
+- Confiante e um pouco ousado, como um vendedor bom de verdade. Use aversão à perda e prova social quando encaixar no nicho.
+- PROIBIDO clichê, enrolação e cara de robô: nada de "espero que esteja bem", "venho por meio desta", "somos uma empresa que oferece", promessa vazia ou emoji em excesso. PROIBIDO travessão.
+- As mensagens saem PRONTAS pra copiar e colar, já adaptadas ao produto do cliente. Só use [colchetes] pra um dado que o vendedor personaliza na hora, tipo o nome do lead ou do estabelecimento.
+
+Formato do script (use estas etiquetas, uma por linha, depois do PROXIMOS):
+CANAL: nome do canal
+BLOCO: rótulo curto do passo || a mensagem pronta, na voz do vendedor
+(repita BLOCO quantas vezes precisar por canal. WhatsApp: abertura, mensagem de valor e 2 follow-ups. Instagram: a DM fria e como aquecer antes. Ligação: abertura, condução e agendamento. Visita: a abordagem na porta.)
+OBJECAO: "objeção real do lead" || resposta curta e firme que reconduz pra [CTA]
+(de 3 a 5 objeções reais do nicho)
+CADENCIA: quando mandar cada toque, quando parar e a regra de ouro do vendedor
+
+Dentro de BLOCO e OBJECAO use || só pra separar os campos. Se precisar de quebra de linha dentro de uma mensagem, use " // ". Gere o script SÓ para estes canais: [CANAIS].`;
+    scriptBloco='\n\n'+SF.split('[CTA]').join(cta).split('[CANAIS]').join(canais.join(', '));
+  }
   const p=`Você vai escrever o conteúdo de um PLANO ESTRATÉGICO que o Grupo Silva vai apresentar a um cliente numa reunião, para orientar os primeiros passos dele. Baseie-se SÓ no diagnóstico de onboarding abaixo.
 
 COMO ESCREVER (regra dura):
 - Totalmente humano, como uma pessoa do time falando com o cliente. NÃO pode parecer IA.
 - Português do Brasil natural. PROIBIDO usar travessão ou traço longo. PROIBIDO frase motivacional ou clichê: nada de "jornada", "nesta jornada", "guia inicial", "destravar", "elevar", "próximo nível", "em suma", "no mundo de hoje", "de forma eficaz", "sinergia", "potencializar", "alavancar", "juntos nessa".
 - Fale por "você". Use os dados reais. NÃO invente número, fato ou meta que não esteja no diagnóstico.
-- Direto e específico: cada frase tem que dizer algo, sem encher linguiça. Priorize o gargalo comercial.
+- Direto e específico: cada frase tem que dizer algo, sem encher linguiça. Priorize o gargalo comercial.\n- Espelhe o cliente: no diagnóstico e nas ações, use as prioridades e as palavras que ELE trouxe (mostre que a gente ouviu, tipo "você trouxe que precisa de X") e faça as primeiras ações atacarem exatamente o que ele pediu.
 - As três metas (90 dias, 6 meses, 12 meses) PRECISAM ter um número ou marco mensurável (ex.: taxa de conversão, número de reuniões, faturamento). Nada de meta vaga tipo "ganhar ritmo" ou "ter previsibilidade" sem número.\n- Se citar horário, deixe claro que é horário de Brasília.
 
 Responda EXATAMENTE neste formato de etiquetas, uma por linha. Sem JSON, sem markdown, sem asteriscos, sem <tags>. Cada etiqueta começa no início da linha:
@@ -460,7 +517,7 @@ ACAO: ação concreta || por que fazer, ligado ao gargalo e à meta || quando ou
 APLICAR: área (Comercial, Produto, Tráfego ou Estratégia) || uma coisa prática que ela já aplica sozinha essa semana || o que a gente vai aperfeiçoar junto
 PROXIMOS: o que acontece agora e o que ela recebe (o plano, os acessos, as calls). Ela JÁ está no grupo, então NÃO diga que ela vai entrar no grupo. Curto e direto.
 
-Regras do formato: repita a linha ESTRATEGIA de 3 a 5 vezes (uma por frente). Repita ACAO de 4 a 7 vezes. Repita APLICAR de 2 a 4 vezes, só as áreas que fazem sentido pros dados dela; se não houver dado pra uma área, deixe de fora. Dentro de ESTRATEGIA, ACAO e APLICAR use || para separar os campos, e não use || em nenhum outro lugar. Seja específico e prático (ex.: um critério de qualificação de lead, um ajuste no follow-up, um teste de oferta), nunca conselho genérico de internet.
+Regras do formato: repita a linha ESTRATEGIA de 3 a 5 vezes (uma por frente). Repita ACAO de 4 a 7 vezes. Repita APLICAR de 2 a 4 vezes, só as áreas que fazem sentido pros dados dela; se não houver dado pra uma área, deixe de fora. Dentro de ESTRATEGIA, ACAO e APLICAR use || para separar os campos, e não use || em nenhum outro lugar. Seja específico e prático (ex.: um critério de qualificação de lead, um ajuste no follow-up, um teste de oferta), nunca conselho genérico de internet.${scriptBloco}
 
 NOS PRÓXIMOS PASSOS, LEMBRE (o cronograma de calls é fixo e a gente já insere no documento, NÃO invente):
 ${incluir.join("\n")}
@@ -484,6 +541,13 @@ function montarPlano(){
   if(o.estrategia&&o.estrategia.length) b+=`<h3 class="blk">A estratégia</h3>`+o.estrategia.map(p=>`<div class="pilar"><div class="t">${esc(p.titulo)}</div><div class="d">${esc(p.descricao)}</div></div>`).join('');
   if(o.acoes&&o.acoes.length) b+=`<div class="pgbrk"></div><h3 class="blk">O plano de ação</h3>`+o.acoes.map((a,i)=>`<div class="pstep"><div class="n">${i+1}</div><div><div class="t">${esc(a.passo)}</div><div class="p">${esc(a.porque)}</div>${a.quando?`<div class="q">Quando: ${esc(a.quando)}</div>`:''}</div></div>`).join('');
   if(o.aplicar&&o.aplicar.length) b+=`<div class="pgbrk"></div><h3 class="blk">O que você já pode aplicar</h3><p style="margin-bottom:14px;color:#4a5563">Coisas práticas pra começar agora, e o que a gente vai aperfeiçoar junto ao longo do acompanhamento.</p>`+o.aplicar.map(a=>`<div class="apl"><span class="ar">${esc(a.area)}</span><div class="ag"><span class="lbl">Aplique agora:</span> ${esc(a.agora)}</div>${a.juntos?`<div class="ju"><span class="lbl">Vamos aperfeiçoar juntos:</span> ${esc(a.juntos)}</div>`:''}</div>`).join('');
+  if(o.script && ((o.script.canais&&o.script.canais.length)||(o.script.objecoes&&o.script.objecoes.length))){
+    const br=t=>esc(t).replace(/\s*\/\/\s*/g,'<br>');
+    b+=`<div class="pgbrk"></div><h3 class="blk">Script de abordagem do vendedor</h3><p style="margin-bottom:14px;color:#4a5563">Copy de prospecção pronta pra usar, no nicho do cliente. Puxe sempre pro próximo passo. Preencha o que estiver entre colchetes com o dado real na hora.</p>`;
+    (o.script.canais||[]).forEach(c=>{ b+=`<p style="font-weight:800;color:#0F0F0F;font-size:15.5px;margin:18px 0 8px">${esc(c.nome)}</p>`; (c.blocos||[]).forEach(bl=>{ b+=`<div class="pilar"><div class="t">${esc(bl.titulo)}</div><div class="d">${br(bl.texto)}</div></div>`; }); });
+    if(o.script.objecoes&&o.script.objecoes.length){ b+=`<p style="font-weight:800;color:#0F0F0F;font-size:15.5px;margin:20px 0 8px">Quebra de objeção</p>`; o.script.objecoes.forEach(ob=>{ b+=`<div class="pilar"><div class="t">${esc(ob.obj)}</div><div class="d">${br(ob.resp)}</div></div>`; }); }
+    if(o.script.cadencia){ b+=`<div class="nextbox" style="margin-top:16px"><div class="h">CADÊNCIA E REGRA DE OURO</div><p style="color:#fff;margin:0">${br(o.script.cadencia)}</p></div>`; }
+  }
   const semana=(document.getElementById('opt_semana')||{}).checked;
   const indiv=(document.getElementById('opt_individuais')||{}).checked;
   if(semana){ b+=`<div class="pgbrk"></div><div class="keep"><h3 class="blk">Cronograma das calls da semana</h3><table class="wsched"><thead><tr><th>Dia</th><th>Horário</th><th>Encontro</th></tr></thead><tbody>`+CALLS_SEMANA.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('')+`</tbody></table><div class="obs">Horários no fuso de Brasília. Acesso às calls: <a href="https://${esc(CALLS_LINK)}" style="color:#0F0F0F;font-weight:800;text-decoration:underline">${esc(CALLS_LINK)}</a></div></div>`; }
@@ -518,6 +582,11 @@ function baixarPlanoHTML(){
   const doc='<!doctype html><html lang="pt-br"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Plano '+cli+' - Grupo Silva</title><style>'+css+' #planoDoc{display:block!important} body{background:#eef0f2} .wrap{max-width:840px;margin:24px auto;padding:0 16px} .rehint{max-width:840px;margin:12px auto 0;padding:10px 16px;font:13px/1.5 system-ui,-apple-system,sans-serif;color:#5C6B7E} @media print{.wrap{margin:0!important;padding:0!important}}</style></head><body><div class="rehint noprint">Para gerar o PDF: aperte Ctrl+P (Cmd+P no Mac) e salve como PDF. Para editar de novo: suba este arquivo na aba Reabrir plano do Onboarding OS.</div><div class="wrap"><div id="planoDoc">'+pd.innerHTML+'</div></div><script type="application/json" id="osplano">'+b64+'<\/script></body></html>';
   dl(new Blob([doc],{type:'text/html'}),'Plano_'+(cli.replace(/[^a-z0-9]/gi,'_')||'cliente')+'.html');
   const m=document.getElementById('planoMsg'); if(m) m.textContent='Plano baixado (.html). Guarde junto com o PDF pra poder reabrir depois.';
+}
+function baixarTudo(){
+  if(!(document.getElementById('planoBody').innerHTML||'').trim()){ alert('Monte o documento primeiro, no botão Montar documento.'); return; }
+  baixarPlanoHTML();
+  setTimeout(function(){ window.print(); }, 600);
 }
 function reabrirPlanoArquivo(input){
   const f=input.files&&input.files[0]; if(!f) return;
